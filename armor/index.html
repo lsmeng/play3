@@ -90,7 +90,7 @@ if(!G.own&&F){
   Object.defineProperty(IM,'src',{configurable:true,enumerable:src.enumerable,get:src.get,set:function(v){hook(this);src.set.call(this,v)}});
   var dec=IM.decode;if(dec)IM.decode=function(){var el=this;return dec.call(el).catch(async function(e){await nap(30);var s=el.__try;if(!s)throw e;await wait(s);return dec.call(el)})}}
 }
-})({"id":"armor","v":"8eb1ec3600"})</script><script type="importmap">{"imports":{"./js/app.js":"./js/app.js?ver=e88ddb58","./js/worker.js":"./js/worker.js?ver=6f10a6fd"}}</script><script>(function(){
+})({"id":"armor","v":"bcfbfa83d4"})</script><script type="importmap">{"imports":{"./js/app.js":"./js/app.js?ver=ebe26af9","./js/worker.js":"./js/worker.js?ver=6f10a6fd"}}</script><script>(function(){
 /* 入射角:替玩家按下它自己的「重新载入」,从检查点接着打;还没到第一个检查点就把这一仗从头摆好 */
 var G={id:'armor',press:'.ao button.pri',where:function(){var a=window.AOS,s=a.game&&a.game.state;return !a.last||a.ui.screen==='title'||a.ui.screen==='campaign'?null:s==='play'||s==='loading'||s==='pause'?{id:a.last.id,o:a.last.o}:undefined},
 back:function(w,m){var a=window.AOS;if(!a||!a.game||!a.isReady)return false;var s=a.game.state;if(s==='play')a.game.pause();if(s==='play'||s==='pause')return true;
@@ -205,6 +205,6 @@ requestAnimationFrame(function(t){last=t;requestAnimationFrame(tick)})})();</scr
 <div id="fade"></div>
 <div id="ui"></div>
 <div id="boot">正在启动</div>
-<script>if(!window.AOS_STOP){var s=document.createElement('script');s.type='module';s.src='./js/app.js?e=b42ce63f&v=90483184eb';document.body.appendChild(s)}</script>
+<script>if(!window.AOS_STOP){var s=document.createElement('script');s.type='module';s.src='./js/app.js?e=b42ce63f&v=ebe26af90a';document.body.appendChild(s)}</script>
 </body>
 </html>
