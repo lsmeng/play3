@@ -4,7 +4,74 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex">
-<title>骨潮 BONETIDE</title><!--share--><meta name="description" content="A brawler on the docks on a rainy night. Use the rain to crack armour. Two can play. 雨夜码头横版格斗。借雨破甲,引敌人撞柱子,可以两个人一起打。"><meta property="og:type" content="website"><meta property="og:site_name" content="试玩间 · Playtest Room"><meta property="og:title" content="骨潮 · BONETIDE"><meta property="og:description" content="A brawler on the docks on a rainy night. Use the rain to crack armour. Two can play. 雨夜码头横版格斗。借雨破甲,引敌人撞柱子,可以两个人一起打。"><meta property="og:url" content="https://lsmeng.github.io/play/brawler/"><meta property="og:image" content="https://lsmeng.github.io/play/share/brawler.jpg?v=b1e192e7"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="骨潮 · BONETIDE"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="骨潮 · BONETIDE"><meta name="twitter:description" content="A brawler on the docks on a rainy night. Use the rain to crack armour. Two can play. 雨夜码头横版格斗。借雨破甲,引敌人撞柱子,可以两个人一起打。"><meta name="twitter:image" content="https://lsmeng.github.io/play/share/brawler.jpg?v=b1e192e7"><!--/share-->
+<title>骨潮 BONETIDE</title><!--load27:brawler--><link rel="preload" as="font" href="assets/tex/pier.fbef49cf200a.woff2" crossorigin fetchpriority="low"><style>#load{background-image:linear-gradient(#080e1699,#080e16cc),url("/play/img/brawler.jpg")!important;background-size:cover!important;background-position:center!important}</style><script>globalThis.__load27Code=async x=>{let s=await new Blob([x]).text();for(const [a,b] of [["f(),o.dataset.n=\"\",o._press=f,", "f(),(()=>{if(t.end||!matchMedia(\"(pointer:coarse)\").matches)return;let btn=document.createElement(\"button\");btn.textContent=at(\"skip\");btn.style.cssText=\"position:absolute;z-index:25;right:4vw;bottom:6vh;min-height:44px;padding:6px 20px;background:#201c18dd;color:#f5e7d5;border:1px solid #c9a677;border-radius:4px;pointer-events:auto\";btn.onpointerdown=v=>{v.stopPropagation();v.preventDefault();d()};o.append(btn)})(),o.dataset.n=\"\",o._press=f,"]]){if(!s.includes(a))return x;s=s.replace(a,()=>b)}return s};// Only intercept named, same-origin assets. A failed speculative request can
+// never replace the game's own download/retry path.
+((cfg)=>{
+const raw=window.fetch.bind(window), url=p=>new URL(p,document.baseURI).href
+const packed=new Map(cfg.pack.map(([p,v,n])=>[url(p),[url(v),n]]))
+const keys=new Map(cfg.cache.map(([p,h])=>[url(p),h]))
+const disk=keys.size&&window.isSecureContext&&'caches' in window?
+ caches.open('load27-'+cfg.game).catch(()=>null):null
+const slots=new Map()
+async function load(u,opt) {
+ const gz=packed.get(u)
+ if(gz&&window.DecompressionStream)try{
+  const r=await cached(gz[0],opt)
+  if(r.ok){
+   const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+   if(b.byteLength===gz[1])return new Response(b,{headers:{'Content-Type':'model/gltf-binary','Content-Length':String(b.byteLength)}})
+  }
+ }catch(e){if(opt?.signal?.aborted)throw e}
+ return cached(u,opt)
+}
+async function cached(u,opt){
+ const hash=keys.get(u), c=hash&&await disk
+ if(!c)return raw(u,opt)
+ const k=u+(u.includes('?')?'&':'?')+'load27='+hash
+ try{const hit=await c.match(k);if(hit)return hit}catch{}
+ const r=await raw(u,opt)
+ if(r.status===200)try{
+  // The site's retry wrapper holds the first stream. Never clone that
+  // Response directly: clone would lock the reader held by the wrapper.
+  const [live,save]=r.body.tee()
+  const copy=new Response(save)
+  ;(async()=>{
+   const b=await copy.arrayBuffer(), a=await crypto.subtle.digest('SHA-256',b)
+   if(Array.from(new Uint8Array(a),x=>x.toString(16).padStart(2,'0')).join('')===hash)
+    await c.put(k,new Response(b,{headers:{'Content-Length':String(b.byteLength),'Content-Type':r.headers.get('Content-Type')||'application/octet-stream'}}))
+  })().catch(()=>{})
+  return new Response(live,{headers:r.headers})
+ }catch{}
+ return r
+}
+window.fetch=function(i,o){
+ if((o?.method||i?.method||'GET')!=='GET'||new Headers(o?.headers||i?.headers).has('Range'))return raw(i,o)
+ const u=url(i.url||i)
+ if(cfg.trigger && u===url(cfg.trigger)){
+  cfg.trigger=null
+  prime()
+ }
+ if(slots.has(u)){
+  const r=slots.get(u);slots.delete(u)
+  return r.then(x=>x?.ok?x:load(u,o))
+ }
+ return keys.has(u)||packed.has(u)?load(u,o):raw(i,o)
+}
+function prime(){
+ if(navigator.connection?.saveData)return
+ for(const p of cfg.early){
+  const u=url(p)
+  slots.set(u,load(u,{priority:'low'}).catch(()=>null))
+ }
+ setTimeout(()=>slots.clear(),90000)
+}
+if(cfg.early.length&&!cfg.trigger){
+ if(cfg.tap)window.addEventListener('pointerdown',prime,{once:true,capture:true})
+ else if(cfg.delay)setTimeout(prime,cfg.delay)
+ else prime()
+}
+})({"game":"brawler","pack":[],"cache":[],"early":["assets/char/shigan/mesh.bmz","assets/char/shigan/base.webp","assets/char/shigan/nrm.webp","assets/char/shigan/orm.webp"],"delay":1750,"tap":false});
+</script><!--/load27--><!--share--><meta name="description" content="A brawler on the docks on a rainy night. Use the rain to crack armour. Two can play. 雨夜码头横版格斗。借雨破甲,引敌人撞柱子,可以两个人一起打。"><meta property="og:type" content="website"><meta property="og:site_name" content="试玩间 · Playtest Room"><meta property="og:title" content="骨潮 · BONETIDE"><meta property="og:description" content="A brawler on the docks on a rainy night. Use the rain to crack armour. Two can play. 雨夜码头横版格斗。借雨破甲,引敌人撞柱子,可以两个人一起打。"><meta property="og:url" content="https://lsmeng.github.io/play/brawler/"><meta property="og:image" content="https://lsmeng.github.io/play/share/brawler.jpg?v=b1e192e7"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="骨潮 · BONETIDE"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="骨潮 · BONETIDE"><meta name="twitter:description" content="A brawler on the docks on a rainy night. Use the rain to crack armour. Two can play. 雨夜码头横版格斗。借雨破甲,引敌人撞柱子,可以两个人一起打。"><meta name="twitter:image" content="https://lsmeng.github.io/play/share/brawler.jpg?v=b1e192e7"><!--/share-->
 <!--again--><script>(function(G){/* 坏网自救(again,1226)。没取到(5xx、断线、只来一半)的数据、图片、样式、字体、临时载入的模块隔 0.5、1.5、4 秒再取,最多 3 次;404 不再取。
    开头那串脚本浏览器不让单独重取,就整页重开一次(10 分钟内只一次),还不行给一句话和一个按钮。
    平时只看,不多发请求。换版后头 10 分钟,旧缓存先问一声服务器再用。G:id=游戏 v=整包内容号 own=游戏自己会重取文件(这里就不插手 fetch 和图片) */
@@ -239,7 +306,119 @@ W.__ps={ratio:ratio,on:function(f){F.push(f)},log:log,
  get aa(){return res>=1||res>lo()+.01},
  get room(){return !!used&&(changed<4||locked>0&&hold>0||(res>lo()+.004&&!(hold>0)&&calm<20))}};
 if(C){var on=C.on;C.ratio=ratio;C.on=function(f){F.push(f);on&&on(f)};Object.defineProperty(C,'res',{configurable:true,get:function(){return res}})}
-requestAnimationFrame(function(t){last=t;requestAnimationFrame(tick)});
+/*auto27+*/;// Installed before the game's first resize. Native RAF timestamps, in ms.
+(function (W, game, heavy) {
+  if (!matchMedia('(pointer:coarse)').matches || !(navigator.maxTouchPoints > 0)) return;
+  if(!/Android.*Mobile|iPhone|iPod|Windows Phone/i.test(navigator.userAgent||'') &&
+     Math.min(innerWidth,innerHeight)>600)return;
+  const key='phone-auto:1:'+game, max=heavy?3:2, ratios=[1.7,1.55,1.42];
+  let level=0, last=0, elapsed=0, slow=0, next=0, samples=[], input=false;
+  try {
+    const v=Number(localStorage.getItem(key));
+    if(Number.isInteger(v)&&v>=0&&v<=max) level=v;
+  } catch {}
+  const callbacks=[], log=[], C=W.crisp, ps=W.__ps;
+  let mute=false, used=false, badge, lastCheck=0, blocked=true;
+  const A=W.__pa={
+    log, get level(){return level},get low(){return level>0},
+    get scale(){return ratios[Math.max(0,level-(heavy?1:0))]},
+    ratio(v,p,m){
+      if(mute || !(v>0))return v;
+      used=true;
+      // Some games floor both axes, others round. Cover the last partial
+      // pixel even in engines that floor the intermediate render target.
+      let scale=A.scale;
+      if(level===max&&innerWidth>0&&innerHeight>0)
+        scale=Math.max((Math.ceil(innerWidth*scale)+.01)/innerWidth,
+                       (Math.ceil(innerHeight*scale)+.01)/innerHeight);
+      return scale*(m?m/(devicePixelRatio||1):1);
+    },
+    on(fn){if(!callbacks.includes(fn))callbacks.push(fn)},
+    get mute(){return mute},set mute(v){mute=v;reset()},
+    ready:null, fps:0
+  };
+  if(ps){
+    // The deck starts this code from its module, after sharp has queued a frame.
+    if(game==='containment-deck')ps.pin(1);
+    Object.defineProperties(ps,{
+      room:{get:()=>true},aa:{get:()=>true},res:{get:()=>A.scale/1.7},
+      now:{get:()=>A.scale},avg:{get:()=>1000/(A.fps||60)},
+      mute:{set:v=>A.mute=v}
+    });
+    ps.ratio=A.ratio;ps.on=A.on;ps.log=log;
+  }
+  if(C){
+    const on=C.on;
+    C.ratio=A.ratio;
+    C.on=f=>{A.on(f);if(on)on.call(C,f)};
+    if(Object.getOwnPropertyDescriptor(C,'res')?.configurable)
+      Object.defineProperty(C,'res',{configurable:true,get:()=>A.scale/1.7});
+  }
+  function reset(){last=elapsed=slow=lastCheck=0;samples.length=0}
+  function interact(e){
+    if(e.isTrusted && document.readyState!=='loading'){
+      if(!input)reset(); input=true;
+    }
+  }
+  for(const k of ['touchstart','pointerdown'])addEventListener(k,interact,{passive:true,capture:true});
+  for(const k of ['pagehide','pageshow','resize','orientationchange'])addEventListener(k,reset);
+  document.addEventListener('visibilitychange',reset);
+  const debug=new URLSearchParams(location.search).get('fps')==='1';
+  function hud(){
+    if(!debug||!document.body)return;
+    if(!badge){
+      badge=document.createElement('span');
+      badge.style.cssText='position:fixed;top:max(3px,env(safe-area-inset-top));right:max(4px,env(safe-area-inset-right));background:#000a;color:white;font:12px/18px monospace;padding:0 5px;pointer-events:none;z-index:2147483647;border-radius:4px';
+      document.body.appendChild(badge);
+    }
+    const s=(A.fps?Math.round(A.fps):'--')+' FPS · L'+level+'/'+max;
+    if(badge.textContent!==s)badge.textContent=s;
+  }
+  function playable(t){
+    if(!input||mute||document.hidden||document.readyState==='loading')return false;
+    if(A.ready&&!A.ready())return false;
+    if(!lastCheck||t-lastCheck>=250){
+      lastCheck=t;
+      blocked=Array.from(document.querySelectorAll('video')).some(v=>!v.paused&&!v.loop&&v.offsetWidth>innerWidth*.7);
+      for(const e of document.querySelectorAll('#loading,#loader,#boot,#splash,#intro,#cutscene,#cinematic,#pause,.loading,.cutscene,.cinematic,[aria-busy=true],dialog[open]')){
+        if(e.hidden||e.classList.contains('off')||e.classList.contains('hidden')||e.classList.contains('gone'))continue;
+        if(e.offsetHeight>innerHeight*.2 && e.offsetWidth>innerWidth*.3){
+          const s=getComputedStyle(e);
+          if(s.visibility!=='hidden'&&+s.opacity>.05&&s.pointerEvents!=='none'){blocked=true;break}
+        }
+      }
+    }
+    return !blocked;
+  }
+  function frame(t){
+    requestAnimationFrame(frame);
+    if(debug&&!badge)hud();
+    if(!playable(t)){
+      if(last){reset();A.fps=0;hud()}
+      return;
+    }
+    const dt=t-last;
+    if(!last||dt<=0||dt>500){reset();last=t;return}
+    last=t;elapsed+=dt;samples.push(dt);
+    if(elapsed<2000)return;
+    samples.sort((a,b)=>a-b);
+    const n=samples.length, median=(samples[n>>1]+samples[(n-1)>>1])/2;
+    A.fps=1000/median;
+    samples.length=elapsed=0;
+    slow=A.fps<27?slow+1:0;
+    if(slow>=2&&level<max&&t>=next&&used){
+      slow=0;next=t+4000;level++;
+      log.push([t,A.fps,level,A.scale]);
+      try{localStorage.setItem(key,String(level))}catch{}
+      for(const f of callbacks){try{f()}catch(e){console.warn(game,e)}}
+    }
+    hud();
+  }
+A.ready=()=>W.__game?.world?.frame>60;
+  requestAnimationFrame(frame);
+})(window, "brawler", false);
+
+if(!W.__pa)/*auto27-*/requestAnimationFrame(function(t){last=t;requestAnimationFrame(tick)});
 /* 压在包里的代码,手机上载入时照这张表插几个字 */
 W.__psfix=async function(x){var L=[["i=crisp.touch?kV(e,t,devicePixelRatio,bMt[n],n7.budget):crisp.ratio(", "i=crisp.touch?(self.__ps?v=>__ps.ratio(v,0,0,1.04):Number)(kV(e,t,devicePixelRatio,bMt[n],n7.budget)):crisp.ratio("], ["crisp.touch&&(n7.sample(", "crisp.touch&&!(self.__ps&&__ps.room)&&(n7.sample("]],s=typeof x=='string'?x:x.text?await x.text():new TextDecoder().decode(x);if(s.indexOf(L[0][0])<0)return x;L.forEach(function(e){var i=s.indexOf(e[0]);if(i<0)console.warn('清晰度:没对上',e[0].slice(0,60));else s=s.slice(0,i)+e[1]+s.slice(i+e[0].length)});return s};
 })()</script><!--/ps-->
@@ -259,7 +438,7 @@ async function unpack(response) {
   const b=await response.blob();
   const sig=new Uint8Array(await b.slice(0,2).arrayBuffer());
   const raw=sig[0]===31&&sig[1]===139?await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).blob():b;
-  return URL.createObjectURL(new Blob([/*ps+*/await (self.__psfix||(x=>x))(/*ps-*/raw/*ps+*/)/*ps-*/],{type:'text/javascript'}));
+  return URL.createObjectURL(new Blob([await globalThis.__load27Code(/*ps+*/await (self.__psfix||(x=>x))(/*ps-*/raw/*ps+*/)/*ps-*/)],{type:'text/javascript'}));
 }
 async function launch(url,request,fail){
   let href;
