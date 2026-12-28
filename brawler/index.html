@@ -437,7 +437,8 @@ async function unpack(response) {
   if (!response.ok) throw Error(String(response.status));
   const b=await response.blob();
   const sig=new Uint8Array(await b.slice(0,2).arrayBuffer());
-  const raw=sig[0]===31&&sig[1]===139?await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).blob():b;
+  const packed=sig[0]===31&&sig[1]===139?await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).blob():b;
+  let raw=await packed.text();for(const [a,b] of [["function p(){let y=r.p.length>1;u.forEach","let launch=st(\"button\",\"launch\",rs()?\"出发\":\"GO\");launch.style.cssText=\"position:absolute;z-index:5;top:100%;margin-top:3px;left:50%;transform:translateX(-50%);background:#922e21;color:#fff0c9;border:2px solid #e3bb79;box-shadow:0 2px 8px #1006;font:bold \"+Math.max(18,32*t)+\"px serif;height:10vh;max-height:54px;width:68%;cursor:pointer;pointer-events:auto\";launch.onpointerdown=w=>w.stopPropagation();launch.onclick=w=>{w.stopPropagation();if(!r.p[0].ok)x(0)};function p(){let y=r.p.length>1;launch.remove();if(!y&&!r.p[0].ok){launch.style.left=(c/2+r.p[0].i*d)*t+\"px\";launch.style.width=c*t*.78+\"px\";i.append(launch);a.style.bottom=\"auto\";a.style.top=26*t+\"px\";a.style.left=480*t+\"px\"};u.forEach"],["i,s,a,go([yr(),at(\"ok\")]","i,s,a,go([yr(),at(\"ok\")+(rs()?\" / 回车\":\" / Enter\")]"],["so.hide?.(),__menuAudio?.abort(),mMt(),Lg(!0)","so.hide?.(),__menuAudio?.abort(),mMt(),Up(\"#load b\").style.visibility=Bs.stageId===\"s1\"&&Bs.mode===\"story\"?\"hidden\":\"\",Lg(!0)"]])raw=raw.replace(a,()=>b);
   return URL.createObjectURL(new Blob([await globalThis.__load27Code(/*ps+*/await (self.__psfix||(x=>x))(/*ps-*/raw/*ps+*/)/*ps-*/)],{type:'text/javascript'}));
 }
 async function launch(url,request,fail){
