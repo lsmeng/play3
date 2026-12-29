@@ -159,7 +159,7 @@ if(!G.own&&F){
   Object.defineProperty(IM,'src',{configurable:true,enumerable:src.enumerable,get:src.get,set:function(v){hook(this);src.set.call(this,v)}});
   var dec=IM.decode;if(dec)IM.decode=function(){var el=this;return dec.call(el).catch(async function(e){await nap(30);var s=el.__try;if(!s)throw e;await wait(s);return dec.call(el)})}}
 }
-})({"id":"brawler","v":"efb6d052b8p39e5eb","own":1})</script><script type="importmap">{"imports":{"./js/sound.js":"./js/sound.js?ver=69af4be8"}}</script><script>(function(){
+})({"id":"brawler","v":"f19ca1b3fap39e5eb","own":1})</script><script type="importmap">{"imports":{"./js/sound.js":"./js/sound.js?ver=69af4be8"}}</script><script>(function(){
 /* 骨潮:自己会存、会重开、会接回那一波 */
 var G={id:'brawler',own:true};
 /* 画面丢了自己回来(relost,1225)。显卡把画布收走时:盖一句话 → 自动重开 → 接回刚才那一关。
@@ -449,7 +449,7 @@ async function launch(url,request,fail){
 }
 
 var n=0,early=window.__pierEarly=new Map();
-function go(){launch("js/entry.58e5126bdc53.js.gz",async url=>{
+function go(){launch("js/entry.787782540ce6.js.gz",async url=>{
  const ac=new AbortController,t=setTimeout(()=>ac.abort(),25000);
  try{const r=await fetch(url,{signal:ac.signal,priority:'high',cache:n?'reload':'default'});if(!r.ok)throw Error(r.status);const b=await r.blob();prime(["ui/dull.webp","ui/red.webp","ui/face_shigan.webp","ui/hero_shigan.webp","ui/face_bailing.webp","ui/hero_bailing.webp","ui/face_chenmao.webp","ui/hero_chenmao.webp","ui/face_xiaodeng.webp","ui/hero_xiaodeng.webp"]);return new Response(b)}finally{clearTimeout(t)}
 },function(){   if(++n<3){setTimeout(go,1000*n);return}
